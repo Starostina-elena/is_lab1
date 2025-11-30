@@ -15,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.annotation.SessionScope;
 import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.validation.Valid;
@@ -25,6 +26,7 @@ import java.util.Map;
 @SuppressWarnings("ALL")
 @Controller
 @RequestMapping("/dragons")
+@SessionScope
 public class DragonController {
     private final DragonService dragonService;
     private final CoordinatesService coordinatesService;
