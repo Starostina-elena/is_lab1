@@ -1,0 +1,28 @@
+[
+  {
+    "name": "Aragorn",
+    "eyeColor": "GREEN",
+    "hairColor": "RED",
+    "weight": 85,
+    "nationality": "GERMANY",
+    "location": {
+      "name": "Gondor",
+      "x": 12.5,
+      "y": 34.0,
+      "z": 7.0
+    }
+  },
+  {
+    "name": "Bilbo",
+    "eyeColor": "BLUE",
+    "hairColor": "YELLOW",
+    "weight": 60,
+    "nationality": "JAPAN",
+    "location": {
+      "name": "Shire",
+      "x": -100.0,
+      "y": 1.0,
+      "z": 0.0
+    }
+  }
+]

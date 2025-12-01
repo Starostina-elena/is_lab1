@@ -2,7 +2,7 @@ package org.lia.service.imports;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.lia.dto.imports.DragonImportDto;
+import org.lia.dto.imports.*;
 import org.lia.imports.FileImportTask;
 import org.lia.models.imports.ImportOperation;
 import org.lia.repository.imports.ImportOperationRepository;
@@ -46,19 +46,22 @@ public class ImportProcessingService {
                 }
             }
 
-            List<DragonImportDto> dtos = parseFile(task);
+            String fileName = task.getFileName() != null ? task.getFileName().toLowerCase() : "";
 
-            List<String> validationErrors = validateDtos(dtos);
-            if (!validationErrors.isEmpty()) {
-                throw new IllegalArgumentException(String.join("; ", validationErrors));
+            if (fileName.contains("person")) {
+                List<PersonImportDto> dtos = parsePersons(task);
+                List<String> validationErrors = validateList(dtos);
+                if (!validationErrors.isEmpty()) throw new IllegalArgumentException(String.join("; ", validationErrors));
+                int saved = importSavingService.savePersonsTransactional(dtos);
+                if (op != null) { op.setProcessedCount(saved); op.setStatus(ImportOperation.Status.SUCCESS); }
+            } else {
+                List<DragonImportDto> dtos = parseDragons(task);
+                List<String> validationErrors = validateList(dtos);
+                if (!validationErrors.isEmpty()) throw new IllegalArgumentException(String.join("; ", validationErrors));
+                int saved = importSavingService.saveAllFromDtosTransactional(dtos);
+                if (op != null) { op.setProcessedCount(saved); op.setStatus(ImportOperation.Status.SUCCESS); }
             }
 
-            int saved = importSavingService.saveAllFromDtosTransactional(dtos);
-
-            if (op != null) {
-                op.setProcessedCount(saved);
-                op.setStatus(ImportOperation.Status.SUCCESS);
-            }
         } catch (Exception e) {
             if (op != null) {
                 op.setStatus(ImportOperation.Status.FAILED);
@@ -76,18 +79,25 @@ public class ImportProcessingService {
         }
     }
 
-    private List<DragonImportDto> parseFile(FileImportTask task) throws IOException {
+    private List<DragonImportDto> parseDragons(FileImportTask task) throws IOException {
         byte[] content = task.getContent();
         try (ByteArrayInputStream in = new ByteArrayInputStream(content)) {
             return objectMapper.readValue(in, new TypeReference<List<DragonImportDto>>() {});
         }
     }
 
-    private List<String> validateDtos(List<DragonImportDto> dtos) {
+    private List<PersonImportDto> parsePersons(FileImportTask task) throws IOException {
+        byte[] content = task.getContent();
+        try (ByteArrayInputStream in = new ByteArrayInputStream(content)) {
+            return objectMapper.readValue(in, new TypeReference<List<PersonImportDto>>() {});
+        }
+    }
+
+    private <T> List<String> validateList(List<T> dtos) {
         List<String> errors = new ArrayList<>();
         for (int i = 0; i < dtos.size(); i++) {
-            Set<ConstraintViolation<DragonImportDto>> viol = validator.validate(dtos.get(i));
-            for (ConstraintViolation<DragonImportDto> v : viol) {
+            Set<ConstraintViolation<T>> viol = validator.validate(dtos.get(i));
+            for (ConstraintViolation<T> v : viol) {
                 errors.add("record " + (i+1) + ": " + v.getPropertyPath() + " " + v.getMessage());
             }
         }

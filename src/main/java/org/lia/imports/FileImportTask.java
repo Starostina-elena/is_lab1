@@ -10,6 +10,10 @@ public class FileImportTask {
         this.content = content;
         this.importOperationId = importOperationId;
     }
+    
+    public Long getId() {
+        return importOperationId;
+    }
 
     public String getFileName() {
         return fileName;

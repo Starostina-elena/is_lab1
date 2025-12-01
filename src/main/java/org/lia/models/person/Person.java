@@ -21,9 +21,8 @@ public class Person {
 
     @Setter
     @Getter
-    @NotNull
     @NotBlank
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String name;
 
     @Setter

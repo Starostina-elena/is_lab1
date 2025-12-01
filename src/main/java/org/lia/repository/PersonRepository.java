@@ -8,9 +8,12 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface PersonRepository extends JpaRepository<Person, Long> {
     Iterable<Person> findByLocationId(Long locationId);
+
+    Optional<Person> findByName(String name);
 
     @Query(value = "SELECT * FROM find_persons_by_name_substring(:search)", nativeQuery = true)
     Iterable<Person> findPersonsByNameSubstring(@Param("search") String search);

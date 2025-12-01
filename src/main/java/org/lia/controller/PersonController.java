@@ -87,8 +87,16 @@ public class PersonController {
             model.addAttribute("locationList", locationService.findAll());
             return "person/create";
         }
-        Person saved = personService.savePerson(person);
-        return "redirect:/persons/update/" + saved.getId();
+        try {
+            Person saved = personService.savePerson(person);
+            return "redirect:/persons/update/" + saved.getId();
+        } catch (IllegalArgumentException | org.springframework.dao.DataIntegrityViolationException e) {
+            model.addAttribute("formError", e.getMessage() != null ? e.getMessage() : "Ошибка сохранения: нарушение ограничений");
+            model.addAttribute("colorList", Color.values());
+            model.addAttribute("nationalityList", org.lia.models.utils.Country.values());
+            model.addAttribute("locationList", locationService.findAll());
+            return "person/create";
+        }
     }
 
     @GetMapping("/update/{id}")
@@ -129,8 +137,17 @@ public class PersonController {
         existing.setLocation(person.getLocation());
         existing.setWeight(person.getWeight());
         existing.setNationality(person.getNationality());
-        personService.savePerson(existing);
-        return "redirect:/persons/update/" + existing.getId();
+        try {
+            personService.savePerson(existing);
+            return "redirect:/persons/update/" + existing.getId();
+        } catch (IllegalArgumentException | org.springframework.dao.DataIntegrityViolationException e) {
+            model.addAttribute("formError", e.getMessage() != null ? e.getMessage() : "Ошибка сохранения: нарушение ограничений");
+            model.addAttribute("person", person);
+            model.addAttribute("colorList", Color.values());
+            model.addAttribute("nationalityList", org.lia.models.utils.Country.values());
+            model.addAttribute("locationList", locationService.findAll());
+            return "person/create";
+        }
     }
 
     @PostMapping("/delete/{id}")

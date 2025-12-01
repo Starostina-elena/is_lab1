@@ -16,6 +16,8 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @Component
 public class WorkerManager {
@@ -30,6 +32,8 @@ public class WorkerManager {
     private final int minWorkers;
     private final int queueCapacity;
 
+    private final java.util.logging.Logger logger;
+
     public WorkerManager(ImportProcessingService processingService,
                          ImportOperationRepository importOperationRepository,
                          @Value("${import.maxTotalConcurrency:15}") int maxTotal,
@@ -43,6 +47,8 @@ public class WorkerManager {
         this.minWorkers = minWorkers;
         this.queueCapacity = queueCapacity;
         this.queue = new LinkedBlockingQueue<>(queueCapacity);
+        this.logger = java.util.logging.Logger.getLogger(this.getClass().getName());
+
     }
 
     @PostConstruct
@@ -61,13 +67,15 @@ public class WorkerManager {
         int remaining = maxTotalConcurrency - currentConsumers;
         int assign = Math.min(perWorkerBase, remaining);
         if (assign <= 0) return;
-        Worker w = new Worker("worker-" + UUID.randomUUID(), queue, processingService, assign);
+        this.logger.log(Level.INFO, "Adding worker " + workers.size());
+        Worker w = new Worker("worker-" + workers.size(), queue, processingService, assign);
         w.start();
         workers.add(w);
     }
 
     private synchronized void removeWorker() {
         if (workers.size() <= minWorkers) return;
+        this.logger.log(Level.INFO, "Worker removing");
         Worker w = workers.remove(workers.size() - 1);
         w.stop();
     }
