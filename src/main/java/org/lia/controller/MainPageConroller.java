@@ -9,4 +9,9 @@ public class MainPageConroller {
     public String index() {
         return "index";
     }
+
+    @GetMapping("/download_data")
+    public String downloadData() {
+        return "download_data";
+    }
 }

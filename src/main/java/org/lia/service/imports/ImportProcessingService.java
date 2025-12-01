@@ -1,0 +1,96 @@
+package org.lia.service.imports;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.lia.dto.imports.DragonImportDto;
+import org.lia.imports.FileImportTask;
+import org.lia.models.imports.ImportOperation;
+import org.lia.repository.imports.ImportOperationRepository;
+import org.springframework.stereotype.Service;
+
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+@Service
+public class ImportProcessingService {
+    private final ObjectMapper objectMapper;
+    private final Validator validator;
+    private final ImportOperationRepository importOperationRepository;
+    private final ImportSavingService importSavingService;
+
+    public ImportProcessingService(ObjectMapper objectMapper, Validator validator,
+                                   ImportOperationRepository importOperationRepository,
+                                   ImportSavingService importSavingService) {
+        this.objectMapper = objectMapper;
+        this.validator = validator;
+        this.importOperationRepository = importOperationRepository;
+        this.importSavingService = importSavingService;
+    }
+
+    public void process(FileImportTask task) {
+        ImportOperation op = null;
+        try {
+            if (task.getImportOperationId() != null) {
+                op = importOperationRepository.findById(task.getImportOperationId()).orElse(null);
+                if (op != null) {
+                    op.setStatus(ImportOperation.Status.IN_PROGRESS);
+                    importOperationRepository.save(op);
+                }
+            }
+
+            List<DragonImportDto> dtos = parseFile(task);
+
+            List<String> validationErrors = validateDtos(dtos);
+            if (!validationErrors.isEmpty()) {
+                throw new IllegalArgumentException(String.join("; ", validationErrors));
+            }
+
+            int saved = importSavingService.saveAllFromDtosTransactional(dtos);
+
+            if (op != null) {
+                op.setProcessedCount(saved);
+                op.setStatus(ImportOperation.Status.SUCCESS);
+            }
+        } catch (Exception e) {
+            if (op != null) {
+                op.setStatus(ImportOperation.Status.FAILED);
+                StringWriter sw = new StringWriter();
+                e.printStackTrace(new PrintWriter(sw));
+                String stack = sw.toString();
+                if (stack.length() > 2000) stack = stack.substring(0, 2000) + "...";
+                op.setErrorMessage(stack);
+            }
+        } finally {
+            if (op != null) {
+                op.setFinishedAt(Instant.now());
+                importOperationRepository.save(op);
+            }
+        }
+    }
+
+    private List<DragonImportDto> parseFile(FileImportTask task) throws IOException {
+        byte[] content = task.getContent();
+        try (ByteArrayInputStream in = new ByteArrayInputStream(content)) {
+            return objectMapper.readValue(in, new TypeReference<List<DragonImportDto>>() {});
+        }
+    }
+
+    private List<String> validateDtos(List<DragonImportDto> dtos) {
+        List<String> errors = new ArrayList<>();
+        for (int i = 0; i < dtos.size(); i++) {
+            Set<ConstraintViolation<DragonImportDto>> viol = validator.validate(dtos.get(i));
+            for (ConstraintViolation<DragonImportDto> v : viol) {
+                errors.add("record " + (i+1) + ": " + v.getPropertyPath() + " " + v.getMessage());
+            }
+        }
+        return errors;
+    }
+}

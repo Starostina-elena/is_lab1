@@ -1,0 +1,79 @@
+CREATE OR REPLACE FUNCTION avg_dragon_age()
+RETURNS FLOAT AS $$
+    SELECT AVG(age) FROM dragon;
+$$ LANGUAGE SQL;
+
+CREATE OR REPLACE FUNCTION count_dragons_with_head_less_than(max_head_id BIGINT)
+RETURNS INT AS $$
+    SELECT COUNT(*) FROM dragon
+    WHERE dragon_head_id < max_head_id;
+$$ LANGUAGE SQL;
+
+CREATE OR REPLACE FUNCTION find_dragons_by_name_substring(search VARCHAR)
+RETURNS TABLE(
+    id BIGINT,
+    name VARCHAR,
+    age BIGINT,
+    creationdate TIMESTAMP,
+    color INTEGER,
+    type INTEGER,
+    "character" INTEGER,
+    coordinates_id BIGINT,
+    dragon_cave_id BIGINT,
+    dragon_head_id BIGINT,
+    killer_id BIGINT
+) AS $$
+    SELECT
+        id,
+        name,
+        age,
+        creationdate,
+        color,
+        type,
+        character,
+        coordinates_id,
+        dragon_cave_id,
+        dragon_head_id,
+        killer_id
+    FROM dragon
+    WHERE name ILIKE '%' || search || '%';
+$$ LANGUAGE SQL;
+
+CREATE OR REPLACE FUNCTION find_persons_by_name_substring(search VARCHAR)
+RETURNS TABLE(
+    id BIGINT,
+    name VARCHAR,
+    weight BIGINT,
+    eyecolor INTEGER,
+    haircolor INTEGER,
+    nationality INTEGER,
+    location_id BIGINT
+) AS $$
+    SELECT
+        id,
+        name,
+        weight,
+        eyecolor,
+        haircolor,
+        nationality,
+        location_id
+    FROM person
+    WHERE name ILIKE '%' || search || '%';
+$$ LANGUAGE SQL;
+
+
+CREATE OR REPLACE FUNCTION find_locations_by_name_substring(search VARCHAR)
+RETURNS TABLE(id BIGINT, name VARCHAR, x DOUBLE PRECISION, y REAL, z REAL) AS $$
+    SELECT id, name, x, y, z FROM location WHERE name ILIKE '%' || search || '%';
+$$ LANGUAGE SQL;
+
+CREATE OR REPLACE FUNCTION kill_dragon(dragon_id BIGINT, killer_id BIGINT)
+RETURNS INTEGER AS $$
+BEGIN
+    UPDATE dragon
+    SET killer_id = kill_dragon.killer_id
+    WHERE id = kill_dragon.dragon_id;
+    RETURN 1;
+END;
+$$ LANGUAGE plpgsql;
+

@@ -8,6 +8,7 @@
 <body>
 <header>
     <a href="${pageContext.request.contextPath}/" class="a-button">На главную</a>
+    <a href="${pageContext.request.contextPath}/download_data" class="a-button">Загрузить данные</a>
 </header>
 <div>
     <button id="avgAgeBtn">Средний возраст</button>
