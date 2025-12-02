@@ -1,0 +1,542 @@
+@startuml
+class org.lia.models.utils.Location {
+- Long id
+- Double x
+- Float y
+- Float z
+- String name
++ Long getId()
++ Double getX()
++ void setX(Double)
++ Float getY()
++ void setY(Float)
++ Float getZ()
++ void setZ(Float)
++ String getName()
++ void setName(String)
+}
+
+
+class org.lia.models.dragon.DragonHead {
+- Long id
+- Integer eyesCount
+}
+
+class org.lia.models.dragon.Dragon {
+- long id
+- String name
+- Coordinates coordinates
+- java.time.ZonedDateTime creationDate
+- DragonCave cave
+- Person killer
+- Long age
+- Color color
+- DragonType type
+- DragonCharacter character
+- DragonHead head
+}
+
+class org.lia.controller.DragonCaveController {
+- DragonCaveService dragonCaveService
+- DragonService dragonService
+~ int pageSize
++ Map<String,Object> getDragonCavePage(int)
++ String createForm(Model)
++ String create(DragonCave,BindingResult)
++ String updateForm(Long,Model)
++ String update(Long,DragonCave,BindingResult,Model)
++ String delete(Long,Model)
+}
+
+
+class org.lia.config.WebSocketConfig {
++ void configureMessageBroker(MessageBrokerRegistry)
++ void registerStompEndpoints(StompEndpointRegistry)
+}
+
+class org.lia.models.utils.Coordinates {
+- Long id
+- Integer x
+- Long y
+}
+
+class org.lia.controller.GlobalExceptionHandler {
++ ResponseEntity<String> handleMultipartException(MultipartException)
++ ResponseEntity<String> handleGeneral(Exception)
+}
+
+class org.lia.models.person.Person {
+- Long id
+- String name
+- Color eyeColor
+- Color hairColor
+- Location location
+- Long weight
+- Country nationality
+}
+
+interface org.lia.repository.DragonHeadRepository {
+}
+enum org.lia.models.utils.DragonType {
++  WATER
++  UNDERGROUND
++  AIR
++  FIRE
+}
+
+class org.lia.service.DragonService {
+- DragonRepository dragonRepository
+- NotificationService notificationService
++ Dragon saveDragon(Dragon)
++ long count()
++ Dragon findById(Long)
++ void deleteById(Long)
++ Iterable<Dragon> findByCoordinatesId(Long)
++ Iterable<Dragon> findByCaveId(Long)
++ Iterable<Dragon> findByKillerId(Long)
++ Iterable<Dragon> findByHeadId(Long)
++ Page<Dragon> getDragonsPagedAndFiltered(Pageable,String)
++ long countFiltered(String)
++ Double getAverageAge()
++ int countDragonsWithHeadLessThan(int)
++ Iterable<Dragon> findDragonsByNameSubstring(String)
++ void killDragon(long,long)
++ Iterable<Dragon> findDragonsWithoutKiller()
+}
+
+
+class org.lia.config.WebAppInitializer {
++ void onStartup(ServletContext)
+}
+
+enum org.lia.models.utils.Color {
++  RED
++  GREEN
++  BLUE
++  YELLOW
+}
+
+class org.lia.service.imports.ImportSavingService {
+- DragonRepository dragonRepository
+- CoordinatesRepository coordinatesRepository
+- DragonCaveRepository dragonCaveRepository
+- DragonHeadRepository dragonHeadRepository
+- PersonRepository personRepository
+- LocationRepository locationRepository
++ int saveAllFromDtosTransactional(List<DragonImportDto>)
++ int savePersonsTransactional(List<PersonImportDto>)
+}
+
+
+class org.lia.service.DragonCaveService {
+- DragonCaveRepository dragonCaveRepository
+- NotificationService notificationService
++ DragonCave saveDragonCave(DragonCave)
++ Page<DragonCave> getDragonCavesPaged(Pageable)
++ long count()
++ DragonCave findById(Long)
++ void deleteById(Long)
++ Iterable<DragonCave> findAll()
+}
+
+
+class org.lia.service.PersonService {
+- PersonRepository personRepository
+- NotificationService notificationService
++ Person savePerson(Person)
++ long count()
++ Person findById(Long)
++ void deleteById(Long)
++ Iterable<Person> findAll()
++ Iterable<Person> findByLocationId(Long)
++ Page<Person> getPersonsPagedAndFiltered(Pageable,String)
++ long countFiltered(String)
++ Iterable<Person> findPersonsByNameSubstring(String)
++ void updatePersonsLocation(List<Long>,long)
+}
+
+
+class org.lia.config.ImportConfig {
++ ObjectMapper objectMapper()
++ Validator validator()
+}
+
+class org.lia.service.CoordinatesService {
+- CoordinatesRepository coordinatesRepository
+- NotificationService notificationService
++ Coordinates saveCoordinates(Coordinates)
++ Page<Coordinates> getCoordinatesPaged(Pageable)
++ long count()
++ Coordinates findById(Long)
++ void deleteById(Long)
++ Iterable<Coordinates> findAll()
+}
+
+
+class org.lia.dto.imports.DragonHeadImportDto {
+- Integer eyesCount
+}
+
+class org.lia.controller.editor.CoordinatesEditor {
+- CoordinatesService coordinatesService
++ void setAsText(String)
+}
+
+
+class org.lia.Main {
++ {static} void main(String[])
+}
+
+class org.lia.config.JpaConfig {
+- Environment env
++ DataSource dataSource()
++ LocalContainerEntityManagerFactoryBean entityManagerFactory()
++ PlatformTransactionManager transactionManager(EntityManagerFactory)
+}
+
+
+class org.lia.controller.LocationController {
+- LocationService locationService
+- PersonService personService
+~ int pageSize
++ Map<String,Object> getLocationPage(int,String,String,String)
++ String createForm(Model)
++ String create(Location,BindingResult)
++ String updateForm(Long,Model)
++ String update(Long,Location,BindingResult,Model)
++ String delete(Long,Model)
++ Map<String,Object> searchByName(String)
++ Iterable<Location> getAllLocations()
+}
+
+
+interface org.lia.repository.PersonRepository {
+~ Iterable<Person> findByLocationId(Long)
+~ Optional<Person> findByName(String)
+~ Iterable<Person> findPersonsByNameSubstring(String)
+~ void updatePersonsLocation(List<Long>,long)
+}
+
+interface org.lia.repository.DragonRepository {
+~ Iterable<Dragon> findByCoordinatesId(Long)
+~ Iterable<Dragon> findByCaveId(Long)
+~ Iterable<Dragon> findByKillerId(Long)
+~ Iterable<Dragon> findByHeadId(Long)
+~ Double getAverageAge()
+~ int countDragonsWithHeadLessThan(int)
+~ Iterable<Dragon> findDragonsByNameSubstring(String)
+~ int killDragon(long,long)
+~ Iterable<Dragon> findByKillerIdIsNull()
+~ boolean existsByNameAndCave_Id(String,Long)
+}
+
+interface org.lia.repository.LocationRepository {
+~ Iterable<Location> findLocationsByNameSubstring(String)
+}
+
+class org.lia.service.NotificationService {
+- SimpMessagingTemplate messagingTemplate
++ void sendReload(String)
+}
+
+
+class org.lia.dto.imports.PersonImportDto {
+- String name
+- String eyeColor
+- String hairColor
+- Long locationId
+- LocationImportDto location
+- Long weight
+- String nationality
+}
+
+class org.lia.config.WebMvcConfig {
++ InternalResourceViewResolver viewResolver()
++ ResourceBundleMessageSource messageSource()
++ MultipartResolver multipartResolver()
++ void addResourceHandlers(ResourceHandlerRegistry)
++ void configureMessageConverters(List<HttpMessageConverter<?>>)
+}
+
+class org.lia.dto.imports.CoordinatesImportDto {
+- Integer x
+- Long y
+}
+
+class org.lia.controller.editor.PersonEditor {
+- PersonService personService
++ void setAsText(String)
+}
+
+
+class org.lia.service.DragonHeadService {
+- DragonHeadRepository dragonHeadRepository
+- NotificationService notificationService
++ DragonHead saveDragonHead(DragonHead)
++ Page<DragonHead> getDragonHeadsPaged(Pageable)
++ long count()
++ DragonHead findById(Long)
++ void deleteById(Long)
++ Iterable<DragonHead> findAll()
+}
+
+
+enum org.lia.models.utils.Country {
++  GERMANY
++  VATICAN
++  JAPAN
+}
+
+class org.lia.models.imports.ImportOperation {
+- Long id
+- String fileName
+- Instant createdAt
+- Instant finishedAt
+- Status status
+- Integer processedCount
+- String errorMessage
+}
+
+enum org.lia.models.imports.Status {
++  PENDING
++  IN_PROGRESS
++  SUCCESS
++  FAILED
+}
+
+class org.lia.imports.FileImportTask {
+- String fileName
+- byte[] content
+- Long importOperationId
++ Long getId()
++ String getFileName()
++ byte[] getContent()
++ Long getImportOperationId()
+}
+
+
+class org.lia.controller.PersonController {
+- PersonService personService
+- LocationService locationService
+- DragonService dragonService
+~ int pageSize
++ void initBinder(WebDataBinder)
++ Map<String,Object> getPersonsPage(int,String,String,String)
++ String createForm(Model)
++ String create(Person,BindingResult,Model)
++ String updateForm(Long,Model)
++ String update(Long,Person,BindingResult,Model)
++ String delete(Long,Model)
++ Map<String,Object> searchByName(String)
++ Iterable<Person> getAllPersons()
++ Map<String,Object> sendTeamToLocation(List<Long>,long)
+}
+
+
+class org.lia.controller.editor.DragonHeadEditor {
+- DragonHeadService dragonHeadService
++ void setAsText(String)
+}
+
+
+interface org.lia.repository.CoordinatesRepository {
+}
+interface org.lia.repository.DragonCaveRepository {
+}
+class org.lia.controller.ImportController {
+- WorkerManager workerManager
+- ImportOperationRepository importOperationRepository
++ ResponseEntity<List<Long>> uploadFiles(MultipartFile[])
++ Page<ImportOperation> history(int,int)
++ String historyView()
+}
+
+
+class org.lia.dto.imports.DragonCaveImportDto {
+- Integer depth
+}
+
+class org.lia.imports.WorkerManager {
+- BlockingQueue<FileImportTask> queue
+- List<Worker> workers
+- ImportProcessingService processingService
+- ImportOperationRepository importOperationRepository
+- ScheduledExecutorService scaler
+- int maxTotalConcurrency
+- int perWorkerBase
+- int minWorkers
+- int queueCapacity
+- java.util.logging.Logger logger
++ void init()
++ void submit(FileImportTask)
+- void addWorker()
+- void removeWorker()
+- void reconcileWorkers()
++ void shutdown()
+}
+
+
+class org.lia.controller.DragonHeadController {
+- DragonHeadService dragonHeadService
+- DragonService dragonService
+~ int pageSize
++ Map<String,Object> getDragonHeadPage(int)
++ String createForm(Model)
++ String create(DragonHead,BindingResult)
++ String updateForm(Long,Model)
++ String update(Long,DragonHead,BindingResult,Model)
++ String delete(Long,Model)
+}
+
+
+class org.lia.models.dragon.DragonCave {
+- Long id
+- Integer depth
+}
+
+class org.lia.dto.imports.LocationImportDto {
+- String name
+- Double x
+- Double y
+- Double z
+}
+
+interface org.lia.repository.imports.ImportOperationRepository {
+}
+class org.lia.controller.MainPageConroller {
++ String index()
++ String downloadData()
+}
+
+class org.lia.controller.DragonController {
+- DragonService dragonService
+- CoordinatesService coordinatesService
+- DragonCaveService dragonCaveService
+- PersonService personService
+- DragonHeadService dragonHeadService
+~ int pageSize
++ Map<String,Object> getDragonsPage(int,String,String,String)
++ String createForm(Model)
++ String create(Dragon,BindingResult,Model)
++ String updateForm(Long,Model)
++ String update(Long,Dragon,BindingResult,Model)
++ String delete(Long)
++ Map<String,Object> getAverageAge()
++ Map<String,Object> countHeadLessThan(int)
++ Map<String,Object> searchByName(String)
++ Map<String,Object> killDragon(long,long)
++ Iterable<Dragon> getDragonsWithoutKiller()
++ void initBinder(WebDataBinder)
+}
+
+
+enum org.lia.models.utils.DragonCharacter {
++  CUNNING
++  WISE
++  GOOD
++  CHAOTIC
++  CHAOTIC_EVIL
+}
+
+class org.lia.imports.Worker {
+- String name
+- java.util.concurrent.BlockingQueue<FileImportTask> queue
+- ImportProcessingService processingService
+- List<Thread> consumers
+- int concurrency
+- AtomicBoolean running
+- java.util.logging.Logger logger
++ void start()
++ void stop()
++ boolean isRunning()
+}
+
+
+class org.lia.dto.imports.DragonImportDto {
+- String name
+- Long age
+- String creationDate
+- CoordinatesImportDto coordinates
+- DragonCaveImportDto cave
+- DragonHeadImportDto head
+- Long killerId
+- String color
+- String type
+- String character
+}
+
+class org.lia.controller.CoordinatesController {
+- CoordinatesService coordinatesService
+- DragonService dragonService
+~ int pageSize
++ Map<String,Object> getCoordinatesPage(int)
++ String createForm(Model)
++ String create(Coordinates,BindingResult)
++ String updateForm(Long,Model)
++ String update(Long,Coordinates,BindingResult,Model)
++ String delete(Long,Model)
+}
+
+
+class org.lia.service.LocationService {
+- LocationRepository locationRepository
+- NotificationService notificationService
++ Location saveLocation(Location)
++ long count()
++ Location findById(Long)
++ void deleteById(Long)
++ Iterable<Location> findAll()
++ Page<Location> getLocationsPagedAndFiltered(Pageable,String)
++ long countFiltered(String)
++ Iterable<Location> findLocationsByNameSubstring(String)
+}
+
+
+class org.lia.controller.editor.LocationEditor {
+- LocationService locationService
++ void setAsText(String)
+}
+
+
+class org.lia.service.imports.ImportProcessingService {
+- ObjectMapper objectMapper
+- Validator validator
+- ImportOperationRepository importOperationRepository
+- ImportSavingService importSavingService
++ void process(FileImportTask)
+- List<DragonImportDto> parseDragons(FileImportTask)
+- List<PersonImportDto> parsePersons(FileImportTask)
+- List<String> validateList(List<T>)
+}
+
+
+class org.lia.controller.MenuController {
++ String menu()
+}
+
+class org.lia.controller.editor.DragonCaveEditor {
+- DragonCaveService dragonCaveService
++ void setAsText(String)
+}
+
+
+
+
+org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer <|.. org.lia.config.WebSocketConfig
+org.springframework.data.jpa.repository.JpaRepository <|-- org.lia.repository.DragonHeadRepository
+org.springframework.web.WebApplicationInitializer <|.. org.lia.config.WebAppInitializer
+java.beans.PropertyEditorSupport <|-- org.lia.controller.editor.CoordinatesEditor
+org.springframework.data.jpa.repository.JpaRepository <|-- org.lia.repository.PersonRepository
+org.springframework.data.jpa.repository.JpaRepository <|-- org.lia.repository.DragonRepository
+org.springframework.data.jpa.repository.JpaSpecificationExecutor <|-- org.lia.repository.DragonRepository
+org.springframework.data.jpa.repository.JpaRepository <|-- org.lia.repository.LocationRepository
+org.springframework.data.jpa.repository.JpaSpecificationExecutor <|-- org.lia.repository.LocationRepository
+org.springframework.web.servlet.config.annotation.WebMvcConfigurer <|.. org.lia.config.WebMvcConfig
+java.beans.PropertyEditorSupport <|-- org.lia.controller.editor.PersonEditor
+java.beans.PropertyEditorSupport <|-- org.lia.controller.editor.DragonHeadEditor
+org.springframework.data.jpa.repository.JpaRepository <|-- org.lia.repository.CoordinatesRepository
+org.springframework.data.jpa.repository.JpaRepository <|-- org.lia.repository.DragonCaveRepository
+org.springframework.data.jpa.repository.JpaRepository <|-- org.lia.repository.imports.ImportOperationRepository
+java.beans.PropertyEditorSupport <|-- org.lia.controller.editor.LocationEditor
+java.beans.PropertyEditorSupport <|-- org.lia.controller.editor.DragonCaveEditor
+@enduml
