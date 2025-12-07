@@ -15,7 +15,9 @@ import java.util.Properties;
 
 import jakarta.persistence.EntityManagerFactory;
 import javax.sql.DataSource;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
+
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 
 @Configuration
 @EnableJpaRepositories(basePackages = "org.lia.repository")
@@ -32,12 +34,34 @@ public class JpaConfig {
 
     @Bean
     public DataSource dataSource() {
-        DriverManagerDataSource dataSource = new DriverManagerDataSource();
-        dataSource.setDriverClassName(env.getProperty("db.driver"));
-        dataSource.setUrl(env.getProperty("db.url"));
-        dataSource.setUsername(env.getProperty("db.username"));
-        dataSource.setPassword(env.getProperty("db.password"));
-        return dataSource;
+        HikariConfig config = new HikariConfig();
+        config.setDriverClassName(env.getProperty("db.driver"));
+        config.setJdbcUrl(env.getProperty("db.url"));
+        config.setUsername(env.getProperty("db.username"));
+        config.setPassword(env.getProperty("db.password"));
+
+        String maxPool = env.getProperty("hikari.maximumPoolSize");
+        if (maxPool != null) {
+            config.setMaximumPoolSize(Integer.parseInt(maxPool));
+        }
+        String minIdle = env.getProperty("hikari.minimumIdle");
+        if (minIdle != null) {
+            config.setMinimumIdle(Integer.parseInt(minIdle));
+        }
+        String connTimeout = env.getProperty("hikari.connectionTimeout");
+        if (connTimeout != null) {
+            config.setConnectionTimeout(Long.parseLong(connTimeout));
+        }
+        String idleTimeout = env.getProperty("hikari.idleTimeout");
+        if (idleTimeout != null) {
+            config.setIdleTimeout(Long.parseLong(idleTimeout));
+        }
+        String maxLifetime = env.getProperty("hikari.maxLifetime");
+        if (maxLifetime != null) {
+            config.setMaxLifetime(Long.parseLong(maxLifetime));
+        }
+
+        return new HikariDataSource(config);
     }
 
     @Bean
