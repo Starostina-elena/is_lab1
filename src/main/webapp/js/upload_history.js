@@ -33,10 +33,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderRow(op) {
         const tr = document.createElement('tr');
-        const idTd = document.createElement('td'); idTd.textContent = op.id; tr.appendChild(idTd);
-        const createdTd = document.createElement('td'); createdTd.textContent = parseDateMixed(op.createdAt); tr.appendChild(createdTd);
-        const statusTd = document.createElement('td'); statusTd.textContent = op.status || ''; tr.appendChild(statusTd);
-        const processedTd = document.createElement('td'); processedTd.textContent = (op.processedCount != null ? op.processedCount : ''); tr.appendChild(processedTd);
+        
+        const idTd = document.createElement('td'); 
+        idTd.textContent = op.id; 
+        tr.appendChild(idTd);
+        
+        const fileTd = document.createElement('td');
+        if (op.fileName) {
+            if (op.storageObjectName && op.status === 'SUCCESS') {
+                const downloadLink = document.createElement('a');
+                downloadLink.href = CONTEXT_PATH + '/api/import/' + op.id + '/download';
+                downloadLink.textContent = op.fileName;
+                downloadLink.style.color = '#007bff';
+                downloadLink.style.textDecoration = 'underline';
+                fileTd.appendChild(downloadLink);
+            } else {
+                fileTd.textContent = op.fileName;
+            }
+        } else {
+            fileTd.textContent = '-';
+        }
+        tr.appendChild(fileTd);
+        
+        const createdTd = document.createElement('td'); 
+        createdTd.textContent = parseDateMixed(op.createdAt); 
+        tr.appendChild(createdTd);
+        
+        const statusTd = document.createElement('td'); 
+        statusTd.textContent = op.status || ''; 
+        tr.appendChild(statusTd);
+        
+        const processedTd = document.createElement('td'); 
+        processedTd.textContent = (op.processedCount != null ? op.processedCount : '-'); 
+        tr.appendChild(processedTd);
+        
         return tr;
     }
 

@@ -1,0 +1,98 @@
+package org.lia.service.storage;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+
+@Service
+public class TwoPhaseCommitService {
+    
+    private static final Logger logger = LoggerFactory.getLogger(TwoPhaseCommitService.class);
+    
+    private final Map<String, TransactionState> transactionStates = new HashMap<>();
+    
+    public enum Phase {
+        PREPARE, COMMIT, ROLLBACK, COMPLETED, FAILED
+    }
+    
+    public static class TransactionState {
+        public String transactionId;
+        public Phase phase;
+        public String fileName;
+        public long fileSize;
+        public Exception exception;
+        
+        public TransactionState(String transactionId) {
+            this.transactionId = transactionId;
+            this.phase = Phase.PREPARE;
+        }
+    }
+    
+    public String beginTransaction(String fileName, long fileSize) {
+        String txId = UUID.randomUUID().toString();
+        TransactionState state = new TransactionState(txId);
+        state.fileName = fileName;
+        state.fileSize = fileSize;
+        transactionStates.put(txId, state);
+        logger.info("Transaction started: {} for file: {}", txId, fileName);
+        return txId;
+    }
+    
+    public boolean markPrepareSuccess(String txId) {
+        TransactionState state = transactionStates.get(txId);
+        if (state == null) {
+            logger.error("Transaction not found: {}", txId);
+            return false;
+        }
+        state.phase = Phase.PREPARE;
+        logger.info("Phase PREPARE marked as successful for transaction: {}", txId);
+        return true;
+    }
+
+    public void markFailed(String txId, Exception e) {
+        TransactionState state = transactionStates.get(txId);
+        if (state == null) {
+            logger.error("Transaction not found: {}", txId);
+            return;
+        }
+        state.phase = Phase.FAILED;
+        state.exception = e;
+        logger.error("Transaction marked FAILED: {}", txId, e);
+    }
+
+    public boolean markCompleted(String txId) {
+        TransactionState state = transactionStates.get(txId);
+        if (state == null) {
+            logger.error("Transaction not found: {}", txId);
+            return false;
+        }
+        state.phase = Phase.COMPLETED;
+        logger.info("Transaction marked COMPLETED: {}", txId);
+        return true;
+    }
+
+    public boolean markRollback(String txId) {
+        TransactionState state = transactionStates.get(txId);
+        if (state == null) {
+            logger.error("Transaction not found: {}", txId);
+            return false;
+        }
+        state.phase = Phase.ROLLBACK;
+        logger.info("Transaction marked ROLLBACK: {}", txId);
+        return true;
+    }
+
+    public TransactionState getTransactionState(String txId) {
+        return transactionStates.get(txId);
+    }
+
+    public void cleanupTransaction(String txId) {
+        transactionStates.remove(txId);
+        logger.info("Transaction cleaned up: {}", txId);
+    }
+}

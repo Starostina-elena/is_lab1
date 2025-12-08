@@ -48,7 +48,7 @@ public class ImportSavingService {
         this.locationRepository = locationRepository;
     }
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
     public int saveAllFromDtosTransactional(List<DragonImportDto> dtos) {
         List<Dragon> saved = new ArrayList<>();
         for (DragonImportDto d : dtos) {
@@ -125,7 +125,7 @@ public class ImportSavingService {
 //        return saved.size();
 //    }
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
     public int savePersonsTransactional(List<PersonImportDto> dtos) {
         List<Person> saved = new ArrayList<>();
         for (PersonImportDto d : dtos) {

@@ -54,6 +54,10 @@ public class JpaConfig {
         if (connTimeout != null) {
             config.setConnectionTimeout(Long.parseLong(connTimeout));
         }
+        String validationTimeout = env.getProperty("hikari.validationTimeout");
+        if (validationTimeout != null) {
+            config.setValidationTimeout(Long.parseLong(validationTimeout));
+        }
         String idleTimeout = env.getProperty("hikari.idleTimeout");
         if (idleTimeout != null) {
             config.setIdleTimeout(Long.parseLong(idleTimeout));
@@ -79,6 +83,7 @@ public class JpaConfig {
         jpaProperties.put("hibernate.cache.use_second_level_cache", "true");
         jpaProperties.put("hibernate.cache.region.factory_class", "org.infinispan.hibernate.cache.v53.InfinispanRegionFactory");
         jpaProperties.put("hibernate.generate_statistics", "true");
+        jpaProperties.put("hibernate.session.events.log", "false");
 
         emf.setJpaProperties(jpaProperties);
 

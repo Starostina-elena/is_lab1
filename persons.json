@@ -1,6 +1,6 @@
 [
   {
-    "name": "Aragorn",
+    "name": "Aragorn2",
     "eyeColor": "GREEN",
     "hairColor": "RED",
     "weight": 85,
@@ -13,7 +13,7 @@
     }
   },
   {
-    "name": "Bilbo",
+    "name": "Bilbo2",
     "eyeColor": "BLUE",
     "hairColor": "YELLOW",
     "weight": 60,

@@ -43,6 +43,14 @@ public class ImportOperation {
     @Column(columnDefinition = "text")
     private String errorMessage;
 
+    @Getter @Setter
+    @Column(name = "storage_object_name")
+    private String storageObjectName;
+
+    @Getter @Setter
+    @Column(name = "transaction_id")
+    private String transactionId;
+
     public ImportOperation() {}
 
     public ImportOperation(String fileName, Instant createdAt, Status status) {

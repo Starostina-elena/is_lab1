@@ -79,6 +79,26 @@ public class ImportProcessingService {
         }
     }
 
+    public int processWithoutStatusUpdate(FileImportTask task) throws Exception {
+        String fileName = task.getFileName() != null ? task.getFileName().toLowerCase() : "";
+
+        if (fileName.contains("person")) {
+            List<PersonImportDto> dtos = parsePersons(task);
+            List<String> validationErrors = validateList(dtos);
+            if (!validationErrors.isEmpty()) {
+                throw new IllegalArgumentException(String.join("; ", validationErrors));
+            }
+            return importSavingService.savePersonsTransactional(dtos);
+        } else {
+            List<DragonImportDto> dtos = parseDragons(task);
+            List<String> validationErrors = validateList(dtos);
+            if (!validationErrors.isEmpty()) {
+                throw new IllegalArgumentException(String.join("; ", validationErrors));
+            }
+            return importSavingService.saveAllFromDtosTransactional(dtos);
+        }
+    }
+
     private List<DragonImportDto> parseDragons(FileImportTask task) throws IOException {
         byte[] content = task.getContent();
         try (ByteArrayInputStream in = new ByteArrayInputStream(content)) {
