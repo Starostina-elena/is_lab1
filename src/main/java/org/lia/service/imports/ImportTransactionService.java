@@ -1,5 +1,6 @@
 package org.lia.service.imports;
 
+import org.lia.imports.FileImportTask;
 import org.lia.models.imports.ImportOperation;
 import org.lia.repository.imports.ImportOperationRepository;
 import org.lia.service.storage.MinIOStorageService;
@@ -20,14 +21,17 @@ public class ImportTransactionService {
     private final ImportOperationRepository importOperationRepository;
     private final MinIOStorageService minIOStorageService;
     private final TwoPhaseCommitService twoPhaseCommitService;
+    private final ImportProcessingService processingService;
 
     public ImportTransactionService(
             ImportOperationRepository importOperationRepository,
             MinIOStorageService minIOStorageService,
-            TwoPhaseCommitService twoPhaseCommitService) {
+            TwoPhaseCommitService twoPhaseCommitService,
+            ImportProcessingService processingService) {
         this.importOperationRepository = importOperationRepository;
         this.minIOStorageService = minIOStorageService;
         this.twoPhaseCommitService = twoPhaseCommitService;
+        this.processingService = processingService;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -37,7 +41,7 @@ public class ImportTransactionService {
             InputStream fileInputStream,
             long fileSize,
             String contentType,
-            ImportAction importAction) throws Exception {
+            byte[] fileContent) throws Exception {
 
         String txId = twoPhaseCommitService.beginTransaction(fileName, fileSize);
 
@@ -59,7 +63,7 @@ public class ImportTransactionService {
             }
             twoPhaseCommitService.markPrepareSuccess(txId);
 
-            int processedCount = importAction.execute();
+            int processedCount = processFile(fileName, fileContent);
             logger.info("Data processed: {} items", processedCount);
 
             minIOStorageService.uploadFile(fileName, fileInputStream, fileSize, contentType);
@@ -101,8 +105,12 @@ public class ImportTransactionService {
         twoPhaseCommitService.markRollback(txId);
     }
 
-    @FunctionalInterface
-    public interface ImportAction {
-        int execute() throws Exception;
+    private int processFile(String fileName, byte[] content) throws Exception {
+        FileImportTask task = new FileImportTask(fileName, content, null);
+        if (fileName != null && fileName.toLowerCase().contains("person")) {
+            return processingService.processPersonsWithoutStatus(task);
+        } else {
+            return processingService.processDragonsWithoutStatus(task);
+        }
     }
 }

@@ -76,14 +76,7 @@ public class StorageWorker {
                 inputStream,
                 task.getFileSize(),
                 task.getContentType(),
-                () -> {
-                    FileImportTask simpleTask = new FileImportTask(
-                        task.getFileName(), 
-                        task.getContent(), 
-                        null
-                    );
-                    return processingService.processWithoutStatusUpdate(simpleTask);
-                }
+                task.getContent()
             );
         } catch (Exception e) {
             try {

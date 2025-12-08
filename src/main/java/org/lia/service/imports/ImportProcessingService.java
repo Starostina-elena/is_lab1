@@ -99,6 +99,24 @@ public class ImportProcessingService {
         }
     }
 
+    public int processPersonsWithoutStatus(FileImportTask task) throws Exception {
+        List<PersonImportDto> dtos = parsePersons(task);
+        List<String> validationErrors = validateList(dtos);
+        if (!validationErrors.isEmpty()) {
+            throw new IllegalArgumentException(String.join("; ", validationErrors));
+        }
+        return importSavingService.savePersonsTransactional(dtos);
+    }
+
+    public int processDragonsWithoutStatus(FileImportTask task) throws Exception {
+        List<DragonImportDto> dtos = parseDragons(task);
+        List<String> validationErrors = validateList(dtos);
+        if (!validationErrors.isEmpty()) {
+            throw new IllegalArgumentException(String.join("; ", validationErrors));
+        }
+        return importSavingService.saveAllFromDtosTransactional(dtos);
+    }
+
     private List<DragonImportDto> parseDragons(FileImportTask task) throws IOException {
         byte[] content = task.getContent();
         try (ByteArrayInputStream in = new ByteArrayInputStream(content)) {
