@@ -5,6 +5,8 @@ import lombok.Setter;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
+import org.hibernate.annotations.Cache;
+import org.hibernate.annotations.CacheConcurrencyStrategy;
 
 import org.lia.models.utils.Color;
 import org.lia.models.utils.Country;
@@ -13,6 +15,8 @@ import org.lia.models.utils.Location;
 
 @Entity
 @Table(name = "person")
+@jakarta.persistence.Cacheable
+@Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 public class Person {
     @Getter
     @Id

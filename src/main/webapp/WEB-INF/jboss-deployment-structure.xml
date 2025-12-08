@@ -1,0 +1,13 @@
+<jboss-deployment-structure>
+    <deployment>
+        <dependencies>
+            <module name="jakarta.persistence.api" />
+            <module name="org.hibernate" />
+        </dependencies>
+        <exclusions>
+            <module name="org.infinispan" />
+            <module name="org.infinispan.hibernate.cache" />
+            <module name="org.jboss.logging" />
+        </exclusions>
+    </deployment>
+</jboss-deployment-structure>

@@ -18,10 +18,12 @@ import javax.sql.DataSource;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import org.springframework.context.annotation.EnableAspectJAutoProxy;
 
 @Configuration
 @EnableJpaRepositories(basePackages = "org.lia.repository")
 @EnableTransactionManagement
+@EnableAspectJAutoProxy
 @PropertySource("classpath:application.properties")
 @ComponentScan("org.lia")
 public class JpaConfig {
@@ -74,6 +76,10 @@ public class JpaConfig {
         Properties jpaProperties = new Properties();
         jpaProperties.put("hibernate.hbm2ddl.auto", "update");
         jpaProperties.put("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
+        jpaProperties.put("hibernate.cache.use_second_level_cache", "true");
+        jpaProperties.put("hibernate.cache.region.factory_class", "org.infinispan.hibernate.cache.v53.InfinispanRegionFactory");
+        jpaProperties.put("hibernate.generate_statistics", "true");
+
         emf.setJpaProperties(jpaProperties);
 
         return emf;
