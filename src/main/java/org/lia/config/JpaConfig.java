@@ -15,15 +15,19 @@ import java.util.Properties;
 
 import jakarta.persistence.EntityManagerFactory;
 import javax.sql.DataSource;
+import javax.cache.Caching;
+import javax.cache.spi.CachingProvider;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import org.springframework.context.annotation.EnableAspectJAutoProxy;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @Configuration
 @EnableJpaRepositories(basePackages = "org.lia.repository")
 @EnableTransactionManagement
 @EnableAspectJAutoProxy
+@EnableScheduling
 @PropertySource("classpath:application.properties")
 @ComponentScan("org.lia")
 public class JpaConfig {
@@ -80,8 +84,7 @@ public class JpaConfig {
         Properties jpaProperties = new Properties();
         jpaProperties.put("hibernate.hbm2ddl.auto", "update");
         jpaProperties.put("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
-        jpaProperties.put("hibernate.cache.use_second_level_cache", "true");
-        jpaProperties.put("hibernate.cache.region.factory_class", "org.infinispan.hibernate.cache.v53.InfinispanRegionFactory");
+        jpaProperties.put("hibernate.cache.use_second_level_cache", "false");
         jpaProperties.put("hibernate.generate_statistics", "true");
         jpaProperties.put("hibernate.session.events.log", "false");
 
