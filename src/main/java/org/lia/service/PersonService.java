@@ -3,6 +3,7 @@ package org.lia.service;
 
 import org.lia.models.person.Person;
 import org.lia.repository.PersonRepository;
+import org.lia.cache.RemoteCacheService;
 
 import org.springframework.data.domain.Example;
 import org.springframework.data.domain.ExampleMatcher;
@@ -10,17 +11,23 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.List;
 import java.util.Optional;
 
 @Service
 public class PersonService {
+    private static final Logger log = LoggerFactory.getLogger(PersonService.class);
     private final PersonRepository personRepository;
     private final NotificationService notificationService;
+    private final RemoteCacheService remoteCacheService;
 
-    public PersonService(PersonRepository personRepository, NotificationService notificationService) {
+    public PersonService(PersonRepository personRepository, NotificationService notificationService, RemoteCacheService remoteCacheService) {
         this.personRepository = personRepository;
         this.notificationService = notificationService;
+        this.remoteCacheService = remoteCacheService;
     }
 
     public Person savePerson(Person person) {
@@ -35,7 +42,18 @@ public class PersonService {
             }
         }
 
-        Person saved = personRepository.save(person);
+        Person saved = personRepository.saveAndFlush(person);
+        log.debug("Person saved with id={}", saved.getId());
+        try {
+            String region = saved.getClass().getName();
+            String key = String.valueOf(saved.getId());
+            log.debug("PersonService: writing to region cache '{}' key={}", region, key);
+            remoteCacheService.putEntity(region, key, saved); // region cache (FQN)
+            log.debug("PersonService: writing to configured cache (fallback) key={}", key);
+            //remoteCacheService.putEntity(null, key, saved);   // configured global cache (fallback)
+        } catch (Throwable t) {
+            log.error("Failed to write Person id={} to remote cache: {}", saved.getId(), t.getMessage(), t);
+        }
         notificationService.sendReload("persons");
         return saved;
     }

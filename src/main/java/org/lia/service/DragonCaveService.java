@@ -2,6 +2,7 @@ package org.lia.service;
 
 import org.lia.models.dragon.DragonCave;
 import org.lia.repository.DragonCaveRepository;
+import org.lia.cache.RemoteCacheService;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -11,14 +12,22 @@ import org.springframework.stereotype.Service;
 public class DragonCaveService {
     private final DragonCaveRepository dragonCaveRepository;
     private final NotificationService notificationService;
+    private final RemoteCacheService remoteCacheService;
 
-    public DragonCaveService(DragonCaveRepository dragonCaveRepository, NotificationService notificationService) {
+    public DragonCaveService(DragonCaveRepository dragonCaveRepository, NotificationService notificationService, RemoteCacheService remoteCacheService) {
         this.dragonCaveRepository = dragonCaveRepository;
         this.notificationService = notificationService;
+        this.remoteCacheService = remoteCacheService;
     }
 
     public DragonCave saveDragonCave(DragonCave dragonCave) {
         DragonCave saved = dragonCaveRepository.save(dragonCave);
+        try {
+            String region = saved.getClass().getName();
+            String key = String.valueOf(saved.getId());
+            remoteCacheService.putEntity(region, key, saved);
+            //remoteCacheService.putEntity(null, key, saved);
+        } catch (Throwable ignored) {}
         notificationService.sendReload("dragon_caves");
         return saved;
     }

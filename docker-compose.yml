@@ -1,0 +1,16 @@
+services:
+  infinispan:
+    image: quay.io/infinispan/server:latest
+    container_name: infinispan
+    ports:
+      - "11222:11222"
+      - "8080:8080"
+    environment:
+      - "USER=developer"
+      - "PASS=developer"
+      - "JAVA_OPTS_APPEND=-Dinfinispan.server.hotrod.advertised-host=host.docker.internal -Dinfinispan.server.hotrod.advertised-port=11222"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/rest/v2/cache-managers"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
