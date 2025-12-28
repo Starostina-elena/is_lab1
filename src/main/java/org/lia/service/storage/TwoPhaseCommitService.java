@@ -2,6 +2,7 @@ package org.lia.service.storage;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -27,10 +28,12 @@ public class TwoPhaseCommitService {
         public String fileName;
         public long fileSize;
         public Exception exception;
-        
+        public boolean fileUploaded;
+
         public TransactionState(String transactionId) {
             this.transactionId = transactionId;
             this.phase = Phase.PREPARE;
+            this.fileUploaded = false;
         }
     }
     
@@ -64,6 +67,18 @@ public class TwoPhaseCommitService {
         state.phase = Phase.FAILED;
         state.exception = e;
         logger.error("Transaction marked FAILED: {}", txId, e);
+    }
+
+    public void markFileUploaded(String txId) {
+        TransactionState state = transactionStates.get(txId);
+        if (state == null) return;
+        state.fileUploaded = true;
+        logger.info("Transaction {}: marked fileUploaded=true", txId);
+    }
+
+    public boolean isFileUploaded(String txId) {
+        TransactionState state = transactionStates.get(txId);
+        return state != null && state.fileUploaded;
     }
 
     public boolean markCompleted(String txId) {
@@ -118,5 +133,18 @@ public class TwoPhaseCommitService {
             logger.info("Cleaned up {} completed transactions", removed.get());
         }
         return removed.get();
+    }
+
+    @Scheduled(fixedDelayString = "${twoPhase.cleanup.interval:60000}")
+    public void scheduledCleanup() {
+        try {
+            cleanupCompleted();
+        } catch (Throwable t) {
+            logger.debug("scheduledCleanup failed: {}", t.getMessage());
+        }
+    }
+
+    public java.util.Set<String> getAllTransactionIds() {
+        return java.util.Collections.unmodifiableSet(transactionStates.keySet());
     }
 }
