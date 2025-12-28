@@ -208,6 +208,15 @@ public class RemoteCacheService {
         boolean retried = false;
         while (true) {
             try {
+                if (value instanceof String) {
+                    String s = ((String) value).trim();
+                    boolean jsonLike = s.startsWith("{") || s.startsWith("[");
+                    if (!jsonLike && targetCache != null && targetCache.contains(".")) {
+                        log.warn("Skipping writing plain String to region cache '{}' key='{}'. Likely an error message — not storing.", targetCache, key);
+                        return;
+                    }
+                }
+
                 RemoteCache<String, String> cache = getOrCreateCache(targetCache);
                 if (cache == null) {
                     log.error("RemoteCacheService.putEntity: cache '{}' is not available (cache object is null). Aborting put for key='{}'", targetCache, key);
@@ -226,7 +235,7 @@ public class RemoteCacheService {
                     log.warn("Serialization to JSON failed for class {} id={}, storing fallback JSON", value != null ? value.getClass().getName() : "null", key);
                 }
                 cache.put(key, json);
-                log.info("Wrote to remote cache '{}', key='{}', valueClass={}", cache.getName(), key, value != null ? value.getClass().getName() : "null");
+                log.debug("Wrote to remote cache '{}', key='{}', valueClass={}", cache.getName(), key, value != null ? value.getClass().getName() : "null");
                 return;
             } catch (Exception e) {
                 log.error("RemoteCacheService.putEntity error on cache='{}' key='{}': {}", targetCache, key, e.getMessage(), e);
