@@ -49,6 +49,11 @@ public class CacheReadAspect {
             return pjp.proceed();
         }
 
+        Package pkg = entityClass.getPackage();
+        if (entityClass.isPrimitive() || entityClass == String.class || (pkg != null && (pkg.getName().startsWith("java.") || pkg.getName().startsWith("javax.")))) {
+            return pjp.proceed();
+        }
+
         String cacheName = entityClass.getName();
         String key = String.valueOf(id);
 
@@ -122,4 +127,3 @@ public class CacheReadAspect {
         return null;
     }
 }
-

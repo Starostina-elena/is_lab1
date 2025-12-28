@@ -75,4 +75,13 @@ public class MinIOStorageService {
         }
     }
 
+    public void deleteFileByName(String name) throws Exception {
+        minioClient.removeObject(
+                io.minio.RemoveObjectArgs.builder()
+                        .bucket(bucketName)
+                        .object(name)
+                        .build()
+        );
+        logger.info("File deleted successfully: {}", name);
+    }
 }

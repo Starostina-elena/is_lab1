@@ -4,9 +4,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 
 @Service
@@ -14,8 +15,8 @@ public class TwoPhaseCommitService {
     
     private static final Logger logger = LoggerFactory.getLogger(TwoPhaseCommitService.class);
     
-    private final Map<String, TransactionState> transactionStates = new HashMap<>();
-    
+    private final ConcurrentMap<String, TransactionState> transactionStates = new ConcurrentHashMap<>();
+
     public enum Phase {
         PREPARE, COMMIT, ROLLBACK, COMPLETED, FAILED
     }
@@ -91,8 +92,31 @@ public class TwoPhaseCommitService {
         return transactionStates.get(txId);
     }
 
+    public String getMinIOFileName(String txId) {
+        TransactionState state = transactionStates.get(txId);
+        if (state != null) {
+            return state.fileName;
+        }
+        return null;
+    }
+
     public void cleanupTransaction(String txId) {
         transactionStates.remove(txId);
         logger.info("Transaction cleaned up: {}", txId);
+    }
+
+    public int cleanupCompleted() {
+        AtomicInteger removed = new AtomicInteger(0);
+        transactionStates.entrySet().removeIf(e -> {
+            boolean should = e.getValue() != null && e.getValue().phase == Phase.COMPLETED;
+            if (should) {
+                removed.incrementAndGet();
+            }
+            return should;
+        });
+        if (removed.get() > 0) {
+            logger.info("Cleaned up {} completed transactions", removed.get());
+        }
+        return removed.get();
     }
 }

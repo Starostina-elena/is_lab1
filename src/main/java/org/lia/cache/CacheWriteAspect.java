@@ -101,12 +101,12 @@ public class CacheWriteAspect {
             }
             String regionCacheName = cls.getName();
             String key = String.valueOf(id);
-            log.info("CacheWriteAspect: detected save of {}, id='{}' — writing to region cache '{}' and configured cache if different", cls.getName(), key, regionCacheName);
+            log.debug("CacheWriteAspect: detected save of {}, id='{}' — writing to region cache '{}' and configured cache if different", cls.getName(), key, regionCacheName);
             remoteCacheService.putEntity(regionCacheName, key, ret);
             try {
                 String configured = env.getProperty("remote.cache.name", "app-cache");
                 if (configured != null && !configured.equals(regionCacheName)) {
-                    log.info("CacheWriteAspect: also writing entity id='{}' to configured cache '{}'", key, configured);
+                    log.debug("CacheWriteAspect: also writing entity id='{}' to configured cache '{}'", key, configured);
                     remoteCacheService.putEntity(configured, key, ret);
                 }
             } catch (Throwable t) {

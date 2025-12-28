@@ -15,13 +15,12 @@ import java.util.Properties;
 
 import jakarta.persistence.EntityManagerFactory;
 import javax.sql.DataSource;
-import javax.cache.Caching;
-import javax.cache.spi.CachingProvider;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import org.springframework.context.annotation.EnableAspectJAutoProxy;
 import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Configuration
 @EnableJpaRepositories(basePackages = "org.lia.repository")
@@ -96,5 +95,10 @@ public class JpaConfig {
     @Bean
     public PlatformTransactionManager transactionManager(EntityManagerFactory emf) {
         return new JpaTransactionManager(emf);
+    }
+
+    @Bean
+    public TransactionTemplate transactionTemplate(PlatformTransactionManager transactionManager) {
+        return new TransactionTemplate(transactionManager);
     }
 }
