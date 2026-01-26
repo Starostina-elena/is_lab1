@@ -9,6 +9,7 @@ import org.springframework.lang.NonNull;
 import jakarta.servlet.FilterRegistration;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletRegistration;
+import jakarta.servlet.MultipartConfigElement;
 
 public class WebAppInitializer implements WebApplicationInitializer {
 
@@ -22,6 +23,12 @@ public class WebAppInitializer implements WebApplicationInitializer {
         ServletRegistration.Dynamic servlet = servletContext.addServlet("dispatcher", new DispatcherServlet(ctx));
         servlet.setLoadOnStartup(1);
         servlet.addMapping("/");
+
+        MultipartConfigElement multipartConfig = new MultipartConfigElement(System.getProperty("java.io.tmpdir"),
+                50 * 1024 * 1024,
+                200 * 1024 * 1024,
+                0);
+        servlet.setMultipartConfig(multipartConfig);
 
         CharacterEncodingFilter encodingFilter = new CharacterEncodingFilter();
         encodingFilter.setEncoding("UTF-8");

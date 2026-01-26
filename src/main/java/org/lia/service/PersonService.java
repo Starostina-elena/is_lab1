@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class PersonService {
@@ -23,6 +24,17 @@ public class PersonService {
     }
 
     public Person savePerson(Person person) {
+        String name = person.getName();
+        if (name != null && !name.isBlank()) {
+            Optional<Person> existing = personRepository.findByName(name);
+            if (existing.isPresent()) {
+                Person found = existing.get();
+                if (person.getId() == null || !found.getId().equals(person.getId())) {
+                    throw new IllegalArgumentException("Персонаж с именем '" + name + "' уже существует");
+                }
+            }
+        }
+
         Person saved = personRepository.save(person);
         notificationService.sendReload("persons");
         return saved;

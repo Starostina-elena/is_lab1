@@ -25,4 +25,6 @@ public interface DragonRepository extends JpaRepository<Dragon, Long>, JpaSpecif
     int killDragon(@Param("dragonId") long dragonId, @Param("killerId") long killerId);
 
     Iterable<Dragon> findByKillerIdIsNull();
+
+    boolean existsByNameAndCave_Id(String name, Long caveId);
 }

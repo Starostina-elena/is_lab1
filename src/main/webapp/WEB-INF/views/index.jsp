@@ -9,6 +9,7 @@
 <body>
 <header>
     <a href="${pageContext.request.contextPath}/menu" class="a-button">Меню</a>
+    <a href="${pageContext.request.contextPath}/download_data" class="a-button">Загрузить данные</a>
 </header>
 <h2>Персонажи <a href="${pageContext.request.contextPath}/persons/create" target="_blank" class="a-button">+</a></h2>
 <div class="container">

@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Fafnir",
+    "age": 300,
+    "creationDate": "2025-11-30T12:00:00Z",
+    "coordinates": { "x": 10, "y": 20 },
+    "cave": { "depth": 50 },
+    "head": { "eyesCount": 2 },
+    "killerId": null,
+    "color": "GREEN",
+    "type": "FIRE",
+    "character": "CUNNING"
+  },
+  {
+    "name": "Glaurung",
+    "age": 150,
+    "creationDate": "2025-10-01T08:30:00Z",
+    "coordinates": { "x": -100, "y": 0 },
+    "cave": { "depth": 100 },
+    "head": { "eyesCount": 3 },
+    "killerId": null,
+    "color": "RED",
+    "type": "UNDERGROUND",
+    "character": "WISE"
+  }
+]
+

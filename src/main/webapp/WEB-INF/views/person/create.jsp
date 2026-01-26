@@ -112,6 +112,21 @@
         </table>
     </c:if>
 </c:if>
+<c:if test="${not empty bindingErrors}">
+    <div class="error" style="margin-bottom:10px;">
+        <strong>Ошибки формы:</strong>
+        <ul>
+            <c:forEach var="err" items="${bindingErrors}">
+                <li><c:out value="${err.defaultMessage}"/></li>
+            </c:forEach>
+        </ul>
+    </div>
+</c:if>
+<c:if test="${not empty formError}">
+    <div class="error" style="margin-bottom:10px;">
+        <strong>Ошибка:</strong> <c:out value="${formError}"/>
+    </div>
+</c:if>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         span = document.getElementById('dragon-date');
