@@ -189,18 +189,14 @@ public class ImportTransactionService {
 
     private void rollbackMinIOTransaction(String txId) {
         try {
-            if (twoPhaseCommitService.isFileUploaded(txId)) {
-                String name = twoPhaseCommitService.getMinIOFileName(txId);
-                if (name != null && !name.isEmpty()) {
-                    try {
-                        minIOStorageService.deleteFileByName(name);
-                        logger.info("[MinIO] file was deleted during rollback of transaction: {}", txId);
-                    } catch (Exception ex) {
-                        logger.error("[MinIO] err while deleting file from MinIO during rollback of transaction: {}", txId, ex);
-                    }
+            String name = twoPhaseCommitService.getMinIOFileName(txId);
+            if (name != null && !name.isEmpty()) {
+                try {
+                    minIOStorageService.deleteFileByName(name);
+                    logger.info("[MinIO] file was deleted during rollback of transaction: {}", txId);
+                } catch (Exception ex) {
+                    logger.error("[MinIO] err while deleting file from MinIO during rollback of transaction: {}", txId, ex);
                 }
-            } else {
-                logger.debug("Skipping MinIO delete for tx {} because fileUploaded=false or unknown", txId);
             }
         } catch (Exception ex) {
             logger.error("[MinIO] err while deleting file from MinIO during rollback of transaction: {}", txId, ex);
@@ -224,6 +220,7 @@ public class ImportTransactionService {
 
     private int processFile(String fileName, byte[] content) throws Exception {
         FileImportTask task = new FileImportTask(fileName, content, null);
+        // throw new RuntimeException("Simulated business logic error");
         if (fileName != null && fileName.toLowerCase().contains("person")) {
             return processingService.processPersonsWithoutStatus(task);
         } else {

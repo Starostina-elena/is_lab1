@@ -53,6 +53,9 @@ public class CacheReadAspect {
         if (entityClass.isPrimitive() || entityClass == String.class || (pkg != null && (pkg.getName().startsWith("java.") || pkg.getName().startsWith("javax.")))) {
             return pjp.proceed();
         }
+        if (pkg == null || !pkg.getName().startsWith("org.lia.models")) {
+            return pjp.proceed();
+        }
 
         String cacheName = entityClass.getName();
         String key = String.valueOf(id);

@@ -99,6 +99,10 @@ public class CacheWriteAspect {
             if (id == null) {
                 return;
             }
+            Package pkg = cls.getPackage();
+            if (pkg == null || !pkg.getName().startsWith("org.lia.models")) {
+                return;
+            }
             String regionCacheName = cls.getName();
             String key = String.valueOf(id);
             log.debug("CacheWriteAspect: detected save of {}, id='{}' — writing to region cache '{}' and configured cache if different", cls.getName(), key, regionCacheName);

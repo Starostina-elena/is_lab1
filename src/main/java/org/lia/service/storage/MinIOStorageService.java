@@ -37,6 +37,7 @@ public class MinIOStorageService {
                             .contentType(contentType)
                             .build()
             );
+            // throw new RuntimeException("Simulated MinIO exception");
             logger.info("File uploaded successfully: {}", objectName);
         } catch (MinioException e) {
             logger.error("Error uploading file to MinIO: {}", e.getMessage(), e);

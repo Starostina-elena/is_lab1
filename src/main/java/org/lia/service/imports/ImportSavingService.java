@@ -106,7 +106,9 @@ public class ImportSavingService {
                 throw new IllegalArgumentException("Invalid enum value: " + ex.getMessage());
             }
 
-            saved.add(dragonRepository.save(dragon));
+            throw new RuntimeException("Simulated postgres error");
+
+            // saved.add(dragonRepository.save(dragon));
         }
         return saved.size();
     }
