@@ -9,6 +9,9 @@
 - **Backend Framework**: Spring MVC 6.0.12
 - **ORM**: JPA + Hibernate
 - **Database**: PostgreSQL
+- HikariCP
+- Infinispan
+- MinIO
 - **Build Tool**: Maven 3
 - **Java Version**: 17
 - **Packaging**: WAR (Web Application Archive)
